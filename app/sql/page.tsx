@@ -49,8 +49,28 @@ export default function SqlPlaygroundPage() {
 
   const sampleQueries = [
     { label: 'Khách hàng (customers)', query: 'SELECT * FROM customers;' },
-    { label: 'Tài khoản (accounts)', query: 'SELECT * FROM accounts;' },
-    { label: 'Phiên eKYC (onboarding_sessions)', query: 'SELECT id, phone_number, status, face_score, cif_number, created_at FROM onboarding_sessions;' },
+    { label: 'Tài khoản CASA (accounts)', query: 'SELECT * FROM accounts;' },
+    { label: 'Lịch sử GD (transactions)', query: 'SELECT * FROM transactions ORDER BY txn_date DESC;' },
+    {
+      label: 'B2-Q1: Tính số dư khả dụng (1903456789012)',
+      query: `SELECT account_number, current_balance, hold_amount, min_balance, overdraft_limit,\n       GREATEST(0, current_balance - hold_amount - min_balance + overdraft_limit) AS available_balance\nFROM accounts\nWHERE account_number = '1903456789012';`,
+    },
+    {
+      label: 'B2-Q2: Giao dịch tháng 10/2026 (Tránh bẫy BETWEEN)',
+      query: `SELECT txn_id, account_number, dc_flag, amount, txn_date, value_date, status, description\nFROM transactions\nWHERE account_number = '1903456789012'\n  AND txn_date >= '2026-10-01 00:00:00+07'\n  AND txn_date < '2026-11-01 00:00:00+07'\nORDER BY txn_date DESC;`,
+    },
+    {
+      label: 'B2-Q3: Giao dịch Ghi Nợ >= 100.000đ',
+      query: `SELECT txn_id, account_number, dc_flag, amount, txn_date, status, description\nFROM transactions\nWHERE dc_flag = 'D' AND status = 'SUCCESS' AND amount >= 100000\nORDER BY amount DESC;`,
+    },
+    {
+      label: 'B2-Q4: Tài khoản DORMANT có số dư > 0',
+      query: `SELECT a.account_number, a.cif_number, c.full_name, a.status, a.current_balance\nFROM accounts a\nJOIN customers c ON a.cif_number = c.cif_number\nWHERE a.status = 'DORMANT' AND a.current_balance > 0;`,
+    },
+    {
+      label: 'B2-Q5: Đối soát 3 bảng (CUSTOMERS - ACCOUNTS - TRANSACTIONS)',
+      query: `SELECT c.cif_number, c.full_name, c.tier, a.account_number, a.status, a.current_balance,\n       COUNT(t.txn_id) AS total_txns,\n       COALESCE(SUM(CASE WHEN t.dc_flag = 'C' THEN t.amount ELSE 0 END), 0) AS total_credit,\n       COALESCE(SUM(CASE WHEN t.dc_flag = 'D' THEN t.amount ELSE 0 END), 0) AS total_debit\nFROM customers c\nJOIN accounts a ON c.cif_number = a.cif_number\nLEFT JOIN transactions t ON a.account_number = t.account_number\nGROUP BY c.cif_number, c.full_name, c.tier, a.account_number, a.status, a.current_balance\nORDER BY a.account_number;`,
+    },
     { label: 'Hộp thư SMS (sms_outbox)', query: 'SELECT * FROM sms_outbox ORDER BY sent_at DESC;' },
     { label: 'Nhật ký API (api_logs)', query: 'SELECT request_id, method, path, status, at FROM api_logs ORDER BY at DESC;' },
   ];

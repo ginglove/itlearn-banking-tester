@@ -13,13 +13,13 @@ describe('Database Layer and Sandbox Isolation', () => {
     await seedSandbox(TEST_SANDBOX_B, 'Test Sandbox B');
   });
 
-  it('seeds 3 existing customers for a sandbox', async () => {
+  it('seeds existing customers, accounts and transactions for a sandbox', async () => {
     const customersA = await db
       .select()
       .from(schema.customers)
       .where(eq(schema.customers.sandboxId, TEST_SANDBOX_A));
 
-    expect(customersA.length).toBe(3);
+    expect(customersA.length).toBe(6);
 
     const phoneOwner = customersA.find((c: any) => c.phoneNumber === '0911111111');
     expect(phoneOwner).toBeDefined();
@@ -27,6 +27,18 @@ describe('Database Layer and Sandbox Isolation', () => {
     const cccdOwner = customersA.find((c: any) => c.idNumber === '001090000003');
     expect(cccdOwner).toBeDefined();
     expect(cccdOwner?.fullName).toBe('HOANG VAN GIANG');
+
+    const accountsA = await db
+      .select()
+      .from(schema.accounts)
+      .where(eq(schema.accounts.sandboxId, TEST_SANDBOX_A));
+    expect(accountsA.length).toBe(6);
+
+    const txnsA = await db
+      .select()
+      .from(schema.transactions)
+      .where(eq(schema.transactions.sandboxId, TEST_SANDBOX_A));
+    expect(txnsA.length).toBe(10);
   });
 
   it('keeps data isolated between sandboxes', async () => {

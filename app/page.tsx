@@ -464,6 +464,25 @@ export default function StudentOnboardingApp() {
 
         <div style={{ display: 'flex', gap: '8px' }}>
           <a
+            href="/casa"
+            style={{
+              fontSize: '12px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '5px 12px',
+              borderRadius: '8px',
+              background: '#0284c7',
+              color: '#ffffff',
+              boxShadow: '0 1px 2px rgba(2,132,199,0.3)',
+              fontWeight: 700,
+              textDecoration: 'none',
+            }}
+          >
+            <CreditCard size={13} color="#ffffff" />
+            TK CASA (Buổi 2)
+          </a>
+          <a
             href="/sql"
             target="_blank"
             rel="noreferrer"
@@ -479,6 +498,7 @@ export default function StudentOnboardingApp() {
               border: '1px solid #cbd5e1',
               boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
               fontWeight: 600,
+              textDecoration: 'none',
             }}
           >
             <Database size={13} color="#0284c7" />
@@ -1739,8 +1759,8 @@ export default function StudentOnboardingApp() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <button
-                  onClick={() => alert('Màn hình Đăng nhập (Stub)')}
+                <a
+                  href="/casa"
                   style={{
                     width: '100%',
                     padding: '12px',
@@ -1752,10 +1772,13 @@ export default function StudentOnboardingApp() {
                     border: 'none',
                     cursor: 'pointer',
                     boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)',
+                    textAlign: 'center',
+                    textDecoration: 'none',
+                    display: 'block',
                   }}
                 >
-                  Đăng nhập ứng dụng
-                </button>
+                  Xem tài khoản CASA &amp; Lịch sử GD (Buổi 2)
+                </a>
                 <button
                   onClick={() => {
                     setCurrentStep('S00');

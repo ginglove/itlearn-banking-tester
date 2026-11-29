@@ -1,0 +1,451 @@
+{
+  "info": {
+    "_postman_id": "7b8f9e01-2a3b-4c5d-8e9f-0123456789ab",
+    "name": "NeoBank Digital Banking - Buổi 02: Quản Lý Tài Khoản CASA & Tra Cứu Lịch Sử",
+    "description": "Bộ Postman Collection chuẩn thực chiến kiểm thử API GET /api/v1/accounts/{accountNo}/transactions theo đặc tả SRS-NB-002 v2.2. Phủ đầy đủ Happy Cases, Client/Server Validation BVA, Luồng rẽ nhánh 3A, Phân quyền IDOR và Bảng mã lỗi HTTP.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "sandboxId",
+      "value": "DEMO01",
+      "type": "string"
+    },
+    {
+      "key": "cifNo",
+      "value": "88001245",
+      "type": "string"
+    },
+    {
+      "key": "accountNo",
+      "value": "1903456789012",
+      "type": "string"
+    },
+    {
+      "key": "bearerToken",
+      "value": "cif_88001245",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Happy Paths & Filter Scenarios (200 OK)",
+      "item": [
+        {
+          "name": "TC-API-01: GET 200 OK - Mặc định 30 ngày gần nhất (Happy Path B1)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNo}}/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{accountNo}}", "transactions"]
+            },
+            "description": "Gọi API mặc định không truyền query param. Hệ thống tự động lấy ngày hiện tại trừ 30 ngày, trả về số dư và tối đa 20 giao dịch gần nhất."
+          }
+        },
+        {
+          "name": "TC-API-02: GET 200 OK - Lọc đầy đủ tham số (Tháng 10/2026 - Spec 6.2 Sample)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNo}}/transactions?fromDate=2026-10-01&toDate=2026-10-31&minAmount=50000&dcFlag=ALL&page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{accountNo}}", "transactions"],
+              "query": [
+                { "key": "fromDate", "value": "2026-10-01" },
+                { "key": "toDate", "value": "2026-10-31" },
+                { "key": "minAmount", "value": "50000" },
+                { "key": "dcFlag", "value": "ALL" },
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" }
+              ]
+            },
+            "description": "Khớp chính xác với cấu trúc gói tin mẫu trong Mục 6.2 của SRS-NB-002 v2.2."
+          }
+        },
+        {
+          "name": "TC-API-03: GET 200 OK - Lọc giao dịch Ghi Nợ (dcFlag = D)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNo}}/transactions?fromDate=2026-10-01&toDate=2026-10-31&dcFlag=D",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{accountNo}}", "transactions"],
+              "query": [
+                { "key": "fromDate", "value": "2026-10-01" },
+                { "key": "toDate", "value": "2026-10-31" },
+                { "key": "dcFlag", "value": "D" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-API-04: GET 200 OK - Mảng rỗng [] không có giao dịch (Luồng rẽ nhánh 3A)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNo}}/transactions?fromDate=2026-08-01&toDate=2026-08-15",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{accountNo}}", "transactions"],
+              "query": [
+                { "key": "fromDate", "value": "2026-08-01" },
+                { "key": "toDate", "value": "2026-08-15" }
+              ]
+            },
+            "description": "Kiểm tra Luồng rẽ nhánh 3A: Điều kiện lọc hợp lệ nhưng không có giao dịch. API vẫn phải trả về HTTP 200 OK với mảng 'transactions': [] rỗng (Tuyệt đối không trả 404 hay 500)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Validation Errors (400 Bad Request)",
+      "item": [
+        {
+          "name": "TC-API-05: GET 400 - Số tài khoản sai định dạng (ACC-01)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/19034ABC99/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "19034ABC99", "transactions"]
+            },
+            "description": "Số tài khoản chứa chữ cái hoặc độ dài < 10 hoặc > 14 ký tự số. Hệ thống trả về mã lỗi ACC-01."
+          }
+        },
+        {
+          "name": "TC-API-06: GET 400 - minAmount âm / < 1.000đ (ACC-02 - Nhiệm vụ 3b)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNo}}/transactions?minAmount=-5000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{accountNo}}", "transactions"],
+              "query": [
+                { "key": "minAmount", "value": "-5000" }
+              ]
+            },
+            "description": "Nhiệm vụ 3 Phần A: Truyền minAmount=-5000 nhận mã lỗi 400 Bad Request (ACC-02: Số tiền lọc tối thiểu từ 1.000đ)."
+          }
+        },
+        {
+          "name": "TC-API-07: GET 400 - maxAmount vượt trần 500 triệu (ACC-02 Biên trên)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNo}}/transactions?maxAmount=500000001",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{accountNo}}", "transactions"],
+              "query": [
+                { "key": "maxAmount", "value": "500000001" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-API-08: GET 400 - Điều kiện chéo minAmount > maxAmount (ACC-02)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNo}}/transactions?minAmount=20000000&maxAmount=5000000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{accountNo}}", "transactions"],
+              "query": [
+                { "key": "minAmount", "value": "20000000" },
+                { "key": "maxAmount", "value": "5000000" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-API-09: GET 400 - Khoảng cách ngày vượt quá 90 ngày (ACC-03 - 91 ngày)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNo}}/transactions?fromDate=2026-07-01&toDate=2026-10-01",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{accountNo}}", "transactions"],
+              "query": [
+                { "key": "fromDate", "value": "2026-07-01" },
+                { "key": "toDate", "value": "2026-10-01" }
+              ]
+            },
+            "description": "Khoảng cách giữa từ ngày và đến ngày là 92 ngày (> 90 ngày). Trả về ACC-03."
+          }
+        },
+        {
+          "name": "TC-API-10: GET 400 - fromDate > toDate (ACC-03)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNo}}/transactions?fromDate=2026-10-25&toDate=2026-10-10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{accountNo}}", "transactions"],
+              "query": [
+                { "key": "fromDate", "value": "2026-10-25" },
+                { "key": "toDate", "value": "2026-10-10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-API-11: GET 400 - dcFlag sai giá trị (ACC-03 / BR-205)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNo}}/transactions?dcFlag=UNKNOWN",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{accountNo}}", "transactions"],
+              "query": [
+                { "key": "dcFlag", "value": "UNKNOWN" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Security & Access Control (401, 403, 404)",
+      "item": [
+        {
+          "name": "TC-API-12: GET 401 Unauthorized - Thiếu Header Authorization (AUTH-01)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNo}}/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "{{accountNo}}", "transactions"]
+            },
+            "description": "Gọi API nhưng không truyền Header Authorization. API Gateway trả về HTTP 401 AUTH-01."
+          }
+        },
+        {
+          "name": "TC-API-13: GET 403 Forbidden - Truy cập trái phép tài khoản người khác IDOR (ACC-04 - Nhiệm vụ 3c)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/1903000000002/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "1903000000002", "transactions"]
+            },
+            "description": "Nhiệm vụ 3 Phần A: Token thuộc CIF 88001245 nhưng cố tình truy vấn tài khoản 1903000000002 (thuộc CIF 88001002 - Hoàng Văn Giang). API Gateway chặn và trả về HTTP 403 Forbidden (ACC-04)."
+          }
+        },
+        {
+          "name": "TC-API-14: GET 404 Not Found - Tài khoản đúng định dạng nhưng không tồn tại (ACC-05)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bearerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Sandbox-Id",
+                "value": "{{sandboxId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/1903999999991/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "accounts", "1903999999991", "transactions"]
+            },
+            "description": "Số tài khoản đúng 13 số nhưng không tồn tại trong bảng ACCOUNTS. Trả về HTTP 404 Not Found (ACC-05)."
+          }
+        }
+      ]
+    }
+  ]
+}

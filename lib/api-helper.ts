@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db, schema } from './db';
 import { extractSandboxFromRequest } from './sandbox';
-import { verifyOnboardingToken, OnboardingPayload } from './auth';
+import { verifyOnboardingToken, OnboardingPayload, verifyCustomerToken, CustomerPayload } from './auth';
 
 export interface ApiErrorResponse {
   responseCode: string;
@@ -122,4 +122,18 @@ export async function authenticateOnboarding(
   }
   const token = authHeader.substring(7).trim();
   return await verifyOnboardingToken(token);
+}
+
+/**
+ * Authenticate Customer Bearer Token from Request (Buổi 2 CASA)
+ */
+export async function authenticateCustomer(
+  req: Request
+): Promise<CustomerPayload | null> {
+  const authHeader = req.headers.get('authorization') || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    return null;
+  }
+  const token = authHeader.substring(7).trim();
+  return await verifyCustomerToken(token);
 }

@@ -377,6 +377,176 @@ paths:
         '404':
           description: Không tìm thấy khách hàng
 
+  /accounts/{accountNo}/transactions:
+    get:
+      summary: Tra cứu số dư CASA & Lọc lịch sử biến động số dư (SRS-NB-002 Buổi 2)
+      operationId: getAccountTransactions
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: accountNo
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "1903456789012"
+          description: Số tài khoản thanh toán CASA (10-14 chữ số)
+        - name: fromDate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+            example: "2026-10-01"
+          description: Từ ngày (YYYY-MM-DD), mặc định ngày hiện tại - 30 ngày
+        - name: toDate
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+            example: "2026-10-31"
+          description: Đến ngày (YYYY-MM-DD), mặc định ngày hiện tại
+        - name: minAmount
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1000
+            maximum: 500000000
+            example: 50000
+          description: Số tiền tối thiểu (1.000đ - 500.000.000đ)
+        - name: maxAmount
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1000
+            maximum: 500000000
+            example: 50000000
+          description: Số tiền tối đa (1.000đ - 500.000.000đ)
+        - name: dcFlag
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ALL, C, D]
+            default: ALL
+          description: Chiều biến động (ALL - Tất cả, C - Tiền vào, D - Tiền ra)
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+        - name: X-Sandbox-Id
+          in: header
+          required: false
+          schema:
+            type: string
+            default: DEMO01
+      responses:
+        '200':
+          description: Lấy số dư và lịch sử giao dịch thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  responseCode:
+                    type: string
+                    example: "00"
+                  message:
+                    type: string
+                    example: "Thanh cong"
+                  data:
+                    type: object
+                    properties:
+                      accountInfo:
+                        type: object
+                        properties:
+                          accountNo:
+                            type: string
+                            example: "1903456789012"
+                          cifNo:
+                            type: string
+                            example: "88001245"
+                          status:
+                            type: string
+                            example: "ACTIVE"
+                          currency:
+                            type: string
+                            example: "VND"
+                          currentBalance:
+                            type: integer
+                            example: 15500000
+                          holdAmount:
+                            type: integer
+                            example: 500000
+                          minBalance:
+                            type: integer
+                            example: 50000
+                          overdraftLimit:
+                            type: integer
+                            example: 0
+                          availableBalance:
+                            type: string
+                            example: "14.950.000 VND"
+                      pagination:
+                        type: object
+                        properties:
+                          page:
+                            type: integer
+                            example: 1
+                          pageSize:
+                            type: integer
+                            example: 20
+                          totalRecords:
+                            type: integer
+                            example: 2
+                      transactions:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            txnId:
+                              type: string
+                              example: "TXN9902"
+                            dcFlag:
+                              type: string
+                              example: "D"
+                            amount:
+                              type: integer
+                              example: 4500000
+                            desc:
+                              type: string
+                              example: "THANH TOAN TIEN NHA"
+                            txnDate:
+                              type: string
+                              example: "2026-10-10T14:20:00+07:00"
+                            valueDate:
+                              type: string
+                              example: "2026-10-10"
+                            status:
+                              type: string
+                              example: "SUCCESS"
+        '400':
+          description: Lỗi tham số truy vấn (ACC-01, ACC-02, ACC-03)
+        '401':
+          description: Phiên đăng nhập hết hạn hoặc thiếu Bearer Token (AUTH-01)
+        '403':
+          description: Truy cập trái phép tài khoản người khác - IDOR (ACC-04)
+        '404':
+          description: Không tìm thấy tài khoản (ACC-05)
+        '500':
+          description: Lỗi hệ thống Core Banking (SYS-99)
+
 components:
   securitySchemes:
     BearerAuth:

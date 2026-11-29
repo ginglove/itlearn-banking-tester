@@ -39,6 +39,7 @@ export const customers = pgTable(
     email: text('email'),
     address: text('address'),
     passwordHash: text('password_hash'),
+    tier: text('tier').notNull().default('STANDARD'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.sandboxId, t.cifNumber] })]
@@ -51,11 +52,31 @@ export const accounts = pgTable(
     accountNumber: text('account_number').notNull(),
     cifNumber: text('cif_number').notNull(),
     product: text('product').notNull().default('CASA'),
-    status: text('status').notNull().default('ACTIVE'),
-    balance: bigint('balance', { mode: 'number' }).notNull().default(0),
+    status: text('status').notNull().default('ACTIVE'), // ACTIVE, DORMANT, LOCKED, CLOSED
+    balance: bigint('balance', { mode: 'number' }).notNull().default(0), // Current balance (sổ sách)
+    holdAmount: bigint('hold_amount', { mode: 'number' }).notNull().default(0), // Số tiền phong tỏa
+    minBalance: bigint('min_balance', { mode: 'number' }).notNull().default(50000), // Số dư tối thiểu 50.000đ
+    overdraftLimit: bigint('overdraft_limit', { mode: 'number' }).notNull().default(0), // Hạn mức thấu chi
     openedAt: timestamp('opened_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.sandboxId, t.accountNumber] })]
+);
+
+export const transactions = pgTable(
+  'transactions',
+  {
+    sandboxId: text('sandbox_id').notNull(),
+    txnId: text('txn_id').notNull(),
+    accountNumber: text('account_number').notNull(),
+    dcFlag: text('dc_flag').notNull(), // 'C' (Credit - tiền vào) | 'D' (Debit - tiền ra)
+    amount: bigint('amount', { mode: 'number' }).notNull(),
+    txnDate: timestamp('txn_date', { withTimezone: true }).notNull().defaultNow(),
+    valueDate: text('value_date').notNull(), // 'YYYY-MM-DD'
+    status: text('status').notNull().default('SUCCESS'), // 'SUCCESS' | 'FAILED' | 'PENDING'
+    channel: text('channel').notNull().default('MOBILE'),
+    description: text('description').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sandboxId, t.txnId] })]
 );
 
 export const onboardingSessions = pgTable('onboarding_sessions', {

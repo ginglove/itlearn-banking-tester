@@ -14,6 +14,60 @@ export interface TrainerPayload {
   sandboxId?: string;
 }
 
+export interface CustomerPayload {
+  cifNo: string;
+  sandboxId?: string;
+  phoneNumber?: string;
+  role?: 'customer';
+}
+
+/**
+ * Sign Customer Session Token valid for 8 hours (Buổi 2 CASA Mobile App)
+ */
+export async function signCustomerToken(payload: CustomerPayload): Promise<string> {
+  return await new SignJWT({ ...payload, role: 'customer' })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuedAt()
+    .setExpirationTime('8h')
+    .sign(secret);
+}
+
+/**
+ * Verify Customer Token
+ */
+export async function verifyCustomerToken(token: string): Promise<CustomerPayload | null> {
+  // Support quick testing tokens for Postman / local testing
+  if (token.startsWith('test_token_') || token.startsWith('cif_')) {
+    const cifNo = token.replace(/^(test_token_|cif_)/, '').trim();
+    if (cifNo) return { cifNo, role: 'customer' };
+  }
+
+  try {
+    const { payload } = await jwtVerify(token, secret);
+    const data = payload as any;
+    if (data.cifNo) {
+      return {
+        cifNo: String(data.cifNo),
+        sandboxId: data.sandboxId ? String(data.sandboxId) : undefined,
+        phoneNumber: data.phoneNumber ? String(data.phoneNumber) : undefined,
+        role: 'customer',
+      };
+    }
+    // Also support onboarding token if it has cifNumber
+    if (data.cifNumber) {
+      return {
+        cifNo: String(data.cifNumber),
+        sandboxId: data.sandboxId ? String(data.sandboxId) : undefined,
+        phoneNumber: data.phoneNumber ? String(data.phoneNumber) : undefined,
+        role: 'customer',
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Sign an Onboarding JWT valid for 30 minutes
  */
